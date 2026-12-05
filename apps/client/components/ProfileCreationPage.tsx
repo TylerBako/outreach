@@ -1,15 +1,20 @@
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./ui/tooltip"
 import { useState } from "react"
 import { authenticatedFetch } from "../lib/api"
+import { useNavigate } from "react-router-dom"
 
 export default function ProfileCreationPage() {
     const [bio, setBio] = useState("")
     const [selectedCommunities, setSelectedCommunities] = useState<string[]>([])
     const [username, setUsername] = useState("")
     const [avatarKey, setAvatarKey] = useState("")
+    const [submitError, setSubmitError] = useState("")
+    const navigate = useNavigate()
+
 
     async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault()
+        event.preventDefault()
+        setSubmitError("")
     
     const profileData = {
         username,
@@ -30,9 +35,13 @@ export default function ProfileCreationPage() {
             throw new Error(data.error || "Failed to create profile")
         }
 
-        console.log("Profile created:", data)
-    } catch (error) {
-        console.error("Profile creation failed", error)
+        navigate("/feed")
+    }
+    catch (error) {
+       setSubmitError(
+        error instanceof Error
+        ? error.message : "Failed to create profile"
+       )
     }
 
     }
@@ -45,7 +54,7 @@ export default function ProfileCreationPage() {
         { key: "anxiety", label: "Anxiety" },
         { key: "ptsd", label: "PTSD" },
         { key: "grief-loss", label: "Grief & Loss" },
-        { key: "ocd", label: " OCD" },
+        { key: "ocd", label: "OCD" },
         { key: "adhd", label: "ADHD" },
         { key: "eating-recovery", label: "Eating Recovery" },
         { key: "burnout", label: "Burnout" },
@@ -184,8 +193,8 @@ export default function ProfileCreationPage() {
                     <Tooltip>
                         <TooltipTrigger
                             type="button"
-                            aria-label="Show username requirments"
-                            className="flex size-6 w-6 h-6 items-center justify-center rounded-full border border-[#f29057] bg-[#fff3eb] p-0 text-sm font-bold text-[#d96f35] transition-colors hover:bg-[#f29057] hover:text-white"
+                            aria-label="Show username requirements"
+                            className="flex size-6 items-center justify-center rounded-full border border-[#f29057] bg-[#fff3eb] p-0 text-sm font-bold text-[#d96f35] transition-colors hover:bg-[#f29057] hover:text-white"
                             >
                                 ?
                         </TooltipTrigger>
@@ -203,9 +212,15 @@ export default function ProfileCreationPage() {
                     className="rounded-xl border border-gray-300 px-4 py-3 bg-[#f6efe4]"
                     value={username}
                     onChange={(event) => setUsername(event.target.value)}
+                    minLength={3}
+                    maxLength={20}
+                    pattern="[a-z0-9_]+"
+                    title="Use 3-20 lowercase letters, numbers or underscores"
+                    required
                     />
 
                     <p className="text-sm text-gray-500">3-20 characters</p>
+                    </div>
                 <div>
                     <div className="flex flex-col gap-2">
                         <div className="flex items-center justify-between">
@@ -250,10 +265,16 @@ export default function ProfileCreationPage() {
                         </div>
                     ))}
                 </div>
+
+                {submitError && (
+                    <p role="alert"
+                    className="rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-700">
+                        {submitError}
+                    </p>
+                )}
                     <button type="submit"
                     className="w-full rounded-xl bg-[#f29057] px-4 py-3 font-semibold text-white hover:bg-[#df7c45]">Join the community</button>
                 
-                </div>
 
                 </form>
             </TooltipProvider>
